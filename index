@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>4D-Модель Энергии Лидера</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+      padding: 24px;
+      font-family: 'Montserrat', 'Segoe UI', sans-serif;
+      color: #e2e8f0;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #fbbf24, #f59e0b, #ef4444);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+
+    .header p {
+      color: #94a3b8;
+      font-size: 14px;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: rgba(30, 41, 59, 0.8);
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      margin-bottom: 16px;
+    }
+
+    .card-label {
+      font-size: 12px;
+      color: #94a3b8;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+
+    .quadrant-info {
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* 2D Map */
+    .map-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .map-container {
+      position: relative;
+      width: 100%;
+      padding-bottom: 100%;
+      background: linear-gradient(135deg, rgba(239,68,68,0.1) 0%, rgba(16,185,129,0.15) 50%, rgba(245,158,11,0.1) 75%, rgba(107,114,128,0.15) 100%);
+      border-radius: 12px;
+      cursor: crosshair;
+      overflow: hidden;
+    }
+
+    .map-inner {
+      position: absolute;
+      inset: 0;
+    }
+
+    .axis-v {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: rgba(148, 163, 184, 0.3);
+    }
+
+    .axis-h {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: rgba(148, 163, 184, 0.3);
+    }
+
+    .sun-icon {
+      position: absolute;
+      right: 8%;
+      top: 8%;
+      font-size: 32px;
+      transition: all 0.3s;
+    }
+
+    .quadrant-label {
+      position: absolute;
+      font-size: 9px;
+      opacity: 0.7;
+    }
+
+    .q1-label { right: 8px; top: 35%; color: #10b981; text-align: right; }
+    .q2-label { right: 8px; bottom: 35%; color: #ef4444; text-align: right; }
+    .q3-label { left: 8px; top: 35%; color: #f59e0b; }
+    .q4-label { left: 8px; bottom: 35%; color: #6b7280; }
+
+    .axis-label {
+      position: absolute;
+      font-size: 10px;
+      color: #64748b;
+    }
+
+    .axis-label-x {
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .axis-label-y {
+      left: 4px;
+      top: 50%;
+      transform: translateY(-50%) rotate(-90deg);
+      white-space: nowrap;
+    }
+
+    .influence-field {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      transition: all 0.3s;
+      pointer-events: none;
+    }
+
+    .point {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 2px solid white;
+      transition: all 0.2s;
+      pointer-events: none;
+    }
+
+    .coordinates {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin-top: 12px;
+    }
+
+    .coord {
+      text-align: center;
+    }
+
+    .coord-value {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .coord-value.positive { color: #10b981; }
+    .coord-value.negative { color: #ef4444; }
+
+    .coord-label {
+      font-size: 10px;
+      color: #64748b;
+    }
+
+    /* Focus Slider */
+    .focus-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .focus-label {
+      font-size: 11px;
+      color: #64748b;
+      width: 60px;
+    }
+
+    .focus-label-right {
+      text-align: right;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      height: 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(148, 163, 184, 0.2);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: white;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    .focus-display {
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .focus-value {
+      font-size: 28px;
+      font-weight: 800;
+      transition: all 0.3s;
+    }
+
+    .focus-unit {
+      font-size: 14px;
+      color: #64748b;
+    }
+
+    /* Values Slider */
+    .values-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .values-icon {
+      font-size: 24px;
+    }
+
+    .values-track {
+      width: 200px;
+      height: 24px;
+      border-radius: 12px;
+      background: linear-gradient(to right, #3b82f6, #60a5fa, #fbbf24, #f59e0b);
+      position: relative;
+    }
+
+    .values-track input {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .values-thumb {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      pointer-events: none;
+      transition: left 0.1s;
+    }
+
+    .values-info {
+      text-align: center;
+    }
+
+    .values-hint {
+      font-size: 11px;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+
+    .values-percent {
+      font-size: 20px;
+      font-weight: 700;
+      transition: color 0.3s;
+    }
+
+    /* Result Card */
+    .result-card {
+      background: linear-gradient(135deg, rgba(251,191,36,0.15) 0%, rgba(245,158,11,0.1) 100%);
+      border-radius: 16px;
+      padding: 20px;
+      border: 1px solid rgba(251,191,36,0.3);
+      text-align: center;
+    }
+
+    .result-label {
+      font-size: 12px;
+      color: #fbbf24;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .pyramid-container {
+      width: 120px;
+      height: 100px;
+      margin: 0 auto 12px;
+    }
+
+    .result-value {
+      font-size: 48px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+    }
+
+    .result-unit {
+      font-size: 14px;
+      color: #94a3b8;
+    }
+
+    .result-message {
+      margin-top: 12px;
+      padding: 8px 12px;
+      background: rgba(0,0,0,0.2);
+      border-radius: 8px;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    /* Formula */
+    .formula-card {
+      margin-top: 16px;
+      padding: 12px;
+      background: rgba(30, 41, 59, 0.6);
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.1);
+      text-align: center;
+    }
+
+    .formula-label {
+      font-size: 10px;
+      color: #64748b;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .formula-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: #e2e8f0;
+      font-family: monospace;
+    }
+
+    .formula-text .map { color: #10b981; }
+    .formula-text .focus { color: #64748b; }
+    .formula-text .values { color: #fbbf24; }
+    .formula-text .volume { color: #f59e0b; }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      margin-top: 20px;
+      padding: 12px;
+      color: #64748b;
+      font-size: 11px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>4D-МОДЕЛЬ ЭНЕРГИИ ЛИДЕРА</h1>
+    <p>Рабочий лист к главе 8 · Поставьте точку на карте</p>
+  </div>
+
+  <div class="container">
+    <!-- Left Column -->
+    <div class="left-column">
+      <!-- 2D Map -->
+      <div class="card">
+        <div class="map-header">
+          <span class="card-label">ШАГ 1: ДВУМЕРНАЯ КАРТА</span>
+          <span id="quadrant-display" class="quadrant-info">🚀 Зона высокой производительности</span>
+        </div>
+
+        <div class="map-container" id="map">
+          <div class="map-inner">
+            <div class="axis-v"></div>
+            <div class="axis-h"></div>
+            
+            <div class="sun-icon" id="map-sun">☀️</div>
+
+            <div class="quadrant-label q1-label">Производительность</div>
+            <div class="quadrant-label q2-label">Агрессия</div>
+            <div class="quadrant-label q3-label">Подвиг</div>
+            <div class="quadrant-label q4-label">Выгорание</div>
+
+            <div class="axis-label axis-label-x">ФИЗИКА →</div>
+            <div class="axis-label axis-label-y">ЭМОЦИИ →</div>
+
+            <div class="influence-field" id="influence-field"></div>
+            <div class="point" id="point"></div>
+          </div>
+        </div>
+
+        <div class="coordinates">
+          <div class="coord">
+            <div class="coord-value positive" id="physics-value">0</div>
+            <div class="coord-label">Физика</div>
+          </div>
+          <div class="coord">
+            <div class="coord-value positive" id="emotions-value">0</div>
+            <div class="coord-label">Эмоции</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Focus Slider -->
+      <div class="card">
+        <div class="card-label">ШАГ 2: ПЛОТНОСТЬ ФОКУСА</div>
+        <div class="focus-row">
+          <span class="focus-label">Прозрачная</span>
+          <input type="range" id="focus-slider" min="0" max="10" value="5">
+          <span class="focus-label focus-label-right">Чёрная мощь</span>
+        </div>
+        <div class="focus-display">
+          <span class="focus-value" id="focus-value">5</span>
+          <span class="focus-unit"> кг</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column -->
+    <div class="right-column">
+      <!-- Values Slider -->
+      <div class="card">
+        <div class="card-label">ШАГ 3: БЛИЗОСТЬ К ЦЕННОСТЯМ</div>
+        <div class="values-row">
+          <span class="values-icon" style="opacity: 0.3;">❄️</span>
+          <div class="values-track">
+            <input type="range" id="values-slider" min="0" max="100" value="50">
+            <div class="values-thumb" id="values-thumb"></div>
+          </div>
+          <span class="values-icon" id="values-sun">☀️</span>
+        </div>
+        <div class="values-info">
+          <div class="values-hint">Насколько ваши действия соответствуют вашей миссии?</div>
+          <span class="values-percent" id="values-percent">50%</span>
+        </div>
+      </div>
+
+      <!-- Result -->
+      <div class="result-card">
+        <div class="result-label">= ОБЪЁМ ВЛИЯНИЯ</div>
+        <div class="pyramid-container">
+          <svg viewBox="0 0 100 80" width="100%" height="100%" id="pyramid-svg">
+            <ellipse id="pyramid-base" cx="50" cy="70" rx="25" ry="12" fill="rgba(251,191,36,0.3)" stroke="#fbbf24" stroke-width="1"/>
+            <polygon id="pyramid-body" points="50,30 25,70 75,70" fill="rgba(251,191,36,0.2)" stroke="#fbbf24" stroke-width="1"/>
+            <text id="pyramid-sun" x="50" y="25" font-size="14" text-anchor="middle">☀️</text>
+          </svg>
+        </div>
+        <div class="result-value" id="volume-value">125</div>
+        <div class="result-unit">литров энергии</div>
+        <div class="result-message" id="result-message">📊 Базовая устойчивость. Есть куда расти</div>
+      </div>
+
+      <!-- Formula -->
+      <div class="formula-card">
+        <div class="formula-label">ФОРМУЛА 4D-МОДЕЛИ</div>
+        <div class="formula-text">
+          <span class="map">2D карта</span> + 
+          <span class="focus">фокус</span> + 
+          <span class="values">ценности</span> = 
+          <span class="volume">объём</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Олеся Славянская · «Пирамида Энергии» · Глава 8: Переход в 4D
+  </div>
+
+  <script>
+    // State
+    let position = { x: 50, y: 50 };
+    let focus = 5;
+    let values = 50;
+    let isDragging = false;
+
+    // DOM Elements
+    const map = document.getElementById('map');
+    const point = document.getElementById('point');
+    const influenceField = document.getElementById('influence-field');
+    const physicsValue = document.getElementById('physics-value');
+    const emotionsValue = document.getElementById('emotions-value');
+    const quadrantDisplay = document.getElementById('quadrant-display');
+    const focusSlider = document.getElementById('focus-slider');
+    const focusValueEl = document.getElementById('focus-value');
+    const valuesSlider = document.getElementById('values-slider');
+    const valuesThumb = document.getElementById('values-thumb');
+    const valuesPercent = document.getElementById('values-percent');
+    const valuesSun = document.getElementById('values-sun');
+    const mapSun = document.getElementById('map-sun');
+    const volumeValue = document.getElementById('volume-value');
+    const resultMessage = document.getElementById('result-message');
+    const pyramidBase = document.getElementById('pyramid-base');
+    const pyramidBody = document.getElementById('pyramid-body');
+    const pyramidSun = document.getElementById('pyramid-sun');
+
+    // Calculate derived values
+    function getPhysics() {
+      return Math.round((position.x - 50) * 2);
+    }
+
+    function getEmotions() {
+      return Math.round((50 - position.y) * 2);
+    }
+
+    function getQuadrant() {
+      const physics = getPhysics();
+      const emotions = getEmotions();
+      if (physics >= 0 && emotions >= 0) return { name: "Зона высокой производительности", color: "#10b981", emoji: "🚀" };
+      if (physics >= 0 && emotions < 0) return { name: "Зона агрессии", color: "#ef4444", emoji: "⚡" };
+      if (physics < 0 && emotions >= 0) return { name: "Зона подвига", color: "#f59e0b", emoji: "💪" };
+      return { name: "Зона выгорания", color: "#6b7280", emoji: "🔋" };
+    }
+
+    function getPointColor() {
+      if (values > 70) return "#fbbf24";
+      if (values > 40) return "#fb923c";
+      return "#3b82f6";
+    }
+
+    function getVolumeOfInfluence() {
+      const physics = getPhysics();
+      const emotions = getEmotions();
+      const baseRadius = Math.sqrt(Math.pow(Math.max(0, physics), 2) + Math.pow(Math.max(0, emotions), 2)) / 100;
+      const focusMultiplier = focus / 10;
+      const valuesMultiplier = values / 100;
+      return Math.round(baseRadius * focusMultiplier * valuesMultiplier * 500);
+    }
+
+    function getMessage(volume) {
+      if (volume < 50) return "⚠️ Любой стресс способен пробить огромную дыру";
+      if (volume < 150) return "📊 Базовая устойчивость. Есть куда расти";
+      if (volume < 300) return "✨ Хорошая ёмкость. Вы становитесь источником";
+      return "🔥 Вы — электростанция! Питаете команду своей энергией";
+    }
+
+    // Update UI
+    function updateUI() {
+      const physics = getPhysics();
+      const emotions = getEmotions();
+      const quadrant = getQuadrant();
+      const pointColor = getPointColor();
+      const volume = getVolumeOfInfluence();
+      const pointSize = 12 + focus * 3;
+      const pointOpacity = 0.3 + (focus / 10) * 0.7;
+
+      // Point position and style
+      point.style.left = position.x + '%';
+      point.style.top = position.y + '%';
+      point.style.width = pointSize + 'px';
+      point.style.height = pointSize + 'px';
+      point.style.background = pointColor;
+      point.style.opacity = pointOpacity;
+      point.style.boxShadow = `0 0 ${focus * 2}px ${pointColor}`;
+
+      // Influence field
+      const fieldSize = Math.max(20, volume / 3);
+      influenceField.style.left = position.x + '%';
+      influenceField.style.top = position.y + '%';
+      influenceField.style.width = fieldSize + 'px';
+      influenceField.style.height = fieldSize + 'px';
+      influenceField.style.background = `radial-gradient(circle, ${pointColor}33 0%, transparent 70%)`;
+
+      // Coordinates
+      physicsValue.textContent = (physics > 0 ? '+' : '') + physics;
+      physicsValue.className = 'coord-value ' + (physics >= 0 ? 'positive' : 'negative');
+      emotionsValue.textContent = (emotions > 0 ? '+' : '') + emotions;
+      emotionsValue.className = 'coord-value ' + (emotions >= 0 ? 'positive' : 'negative');
+
+      // Quadrant
+      quadrantDisplay.textContent = quadrant.emoji + ' ' + quadrant.name;
+      quadrantDisplay.style.color = quadrant.color;
+
+      // Focus
+      focusValueEl.textContent = focus;
+      if (focus < 3) {
+        focusValueEl.style.color = '#94a3b8';
+        focusValueEl.style.textShadow = 'none';
+      } else if (focus < 7) {
+        focusValueEl.style.color = '#64748b';
+        focusValueEl.style.textShadow = 'none';
+      } else {
+        focusValueEl.style.color = '#1e293b';
+        focusValueEl.style.textShadow = '0 0 10px rgba(0,0,0,0.5)';
+      }
+
+      // Values
+      valuesThumb.style.left = values + '%';
+      valuesPercent.textContent = values + '%';
+      if (values > 70) {
+        valuesPercent.style.color = '#fbbf24';
+      } else if (values > 40) {
+        valuesPercent.style.color = '#fb923c';
+      } else {
+        valuesPercent.style.color = '#3b82f6';
+      }
+      valuesSun.style.filter = `brightness(${0.5 + values / 100})`;
+      mapSun.style.filter = `brightness(${0.5 + values / 100}) drop-shadow(0 0 ${values / 5}px #fbbf24)`;
+
+      // Volume
+      volumeValue.textContent = volume;
+      resultMessage.textContent = getMessage(volume);
+
+      // Pyramid
+      const baseRx = 15 + (volume / 20);
+      const baseRy = 8 + (volume / 40);
+      const peakY = 80 - Math.min(70, 20 + volume / 8);
+      
+      pyramidBase.setAttribute('rx', baseRx);
+      pyramidBase.setAttribute('ry', baseRy);
+      pyramidBase.setAttribute('fill', `rgba(251,191,36,${0.2 + volume / 500})`);
+      
+      pyramidBody.setAttribute('points', `50,${peakY} ${50 - baseRx},70 ${50 + baseRx},70`);
+      pyramidBody.setAttribute('fill', `rgba(251,191,36,${0.1 + volume / 800})`);
+      
+      pyramidSun.setAttribute('y', peakY - 5);
+    }
+
+    // Event handlers
+    function handleMapClick(e) {
+      const rect = map.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      position.x = Math.max(0, Math.min(100, x));
+      position.y = Math.max(0, Math.min(100, y));
+      updateUI();
+    }
+
+    map.addEventListener('click', handleMapClick);
+    map.addEventListener('mousedown', () => isDragging = true);
+    map.addEventListener('mouseup', () => isDragging = false);
+    map.addEventListener('mouseleave', () => isDragging = false);
+    map.addEventListener('mousemove', (e) => {
+      if (isDragging) handleMapClick(e);
+    });
+
+    // Touch support
+    map.addEventListener('touchstart', (e) => {
+      isDragging = true;
+      const touch = e.touches[0];
+      handleMapClick({ clientX: touch.clientX, clientY: touch.clientY });
+    });
+    map.addEventListener('touchend', () => isDragging = false);
+    map.addEventListener('touchmove', (e) => {
+      if (isDragging) {
+        const touch = e.touches[0];
+        handleMapClick({ clientX: touch.clientX, clientY: touch.clientY });
+      }
+    });
+
+    focusSlider.addEventListener('input', (e) => {
+      focus = parseInt(e.target.value);
+      updateUI();
+    });
+
+    valuesSlider.addEventListener('input', (e) => {
+      values = parseInt(e.target.value);
+      updateUI();
+    });
+
+    // Initial render
+    updateUI();
+  </script>
+</body>
+</html>
